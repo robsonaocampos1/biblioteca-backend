@@ -14,19 +14,59 @@ class BookRepository:
         self._connection = connection
 
     def create(self, book: Book) -> Book:
-        raise NotImplementedError
+        cursor = self._connection.execute(
+            "INSERT INTO books (title, author, isbn, stock) VALUES (?, ?, ?, ?)",
+            (book.title, book.author, book.isbn, book.stock),
+        )
+        self._connection.commit()
+        book.id = cursor.lastrowid
+        return book
 
     def get_by_id(self, book_id: int) -> Book | None:
-        raise NotImplementedError
+        row = self._connection.execute(
+            "SELECT id, title, author, isbn, stock FROM books WHERE id = ?",
+            (book_id,),
+        ).fetchone()
+        return self._row_to_book(row) if row is not None else None
+
+    def get_by_isbn(self, isbn: str) -> Book | None:
+        row = self._connection.execute(
+            "SELECT id, title, author, isbn, stock FROM books WHERE isbn = ?",
+            (isbn,),
+        ).fetchone()
+        return self._row_to_book(row) if row is not None else None
 
     def list_all(self) -> list[Book]:
-        raise NotImplementedError
+        rows = self._connection.execute(
+            "SELECT id, title, author, isbn, stock FROM books ORDER BY id"
+        ).fetchall()
+        return [self._row_to_book(row) for row in rows]
 
     def update(self, book: Book) -> Book:
-        raise NotImplementedError
+        self._connection.execute(
+            "UPDATE books SET title = ?, author = ?, isbn = ?, stock = ? WHERE id = ?",
+            (book.title, book.author, book.isbn, book.stock, book.id),
+        )
+        self._connection.commit()
+        return book
 
     def delete(self, book_id: int) -> None:
-        raise NotImplementedError
+        self._connection.execute("DELETE FROM books WHERE id = ?", (book_id,))
+        self._connection.commit()
 
     def get_active_loans_count(self, book_id: int) -> int:
-        raise NotImplementedError
+        row = self._connection.execute(
+            "SELECT COUNT(*) AS count FROM loans WHERE book_id = ? AND returned_at IS NULL",
+            (book_id,),
+        ).fetchone()
+        return row["count"]
+
+    @staticmethod
+    def _row_to_book(row: sqlite3.Row) -> Book:
+        return Book(
+            id=row["id"],
+            title=row["title"],
+            author=row["author"],
+            isbn=row["isbn"],
+            stock=row["stock"],
+        )
