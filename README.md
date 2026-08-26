@@ -2,6 +2,8 @@
 
 API para uma escola que precisa controlar seus livros e os empréstimos para alunos.
 
+🔗 API publicada: https://biblioteca-backend-production-0449.up.railway.app/docs
+
 ## Stack
 
 - Python + [FastAPI](https://fastapi.tiangolo.com/)
@@ -58,6 +60,8 @@ O projeto inclui um `Procfile` (`web: uvicorn app.main:app --host 0.0.0.0 --port
 2. O Railway detecta o Python automaticamente (via Nixpacks) e instala `requirements.txt`.
 3. Nenhuma variável de ambiente é obrigatória — a API sobe e cria o banco sozinha no startup.
 4. Após o deploy, a documentação fica em `https://<seu-app>.up.railway.app/docs`.
+
+Deploy atual: https://biblioteca-backend-production-0449.up.railway.app/docs
 
 > **Atenção:** o sistema de arquivos do Railway é efêmero por padrão — a cada novo deploy, o `data/biblioteca.db` é recriado do zero (perde os dados). Para persistência entre deploys seria necessário anexar um [Volume](https://docs.railway.app/reference/volumes) apontando para `data/`. Fora do escopo desta entrega, mas é a forma correta de resolver isso em produção.
 
