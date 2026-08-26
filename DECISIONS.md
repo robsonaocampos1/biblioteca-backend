@@ -19,7 +19,8 @@ Registro das decisões técnicas do projeto e do uso de ferramentas de IA no des
 - **Gerenciamento de dependências com pip**: uso de `pip` + `requirements.txt` (com ambiente virtual `venv`), sem Poetry/uv.
 - **Estrutura de pastas**: definida conforme a necessidade do projeto for surgindo, sem seguir um template rígido pré-definido.
 - **Camada de Service**: entre a rota (FastAPI) e o Repository, uma camada de serviço concentra a regra de negócio (ex.: validar estoque disponível antes de emprestar, orquestrar devolução), mantendo as rotas finas e os repositórios livres de regra de negócio. Fecha a arquitetura em 3 camadas: API → Service → Repository.
-- **Escopo dos extras opcionais do desafio**: paginação/ordenação, autenticação, Docker Compose, endpoint de relatório e deploy público ficam **fora do escopo** desta entrega.
+- **Escopo dos extras opcionais do desafio**: paginação/ordenação, autenticação, Docker Compose e endpoint de relatório ficam fora do escopo desta entrega. O deploy público foi incluído posteriormente (ver item abaixo).
+- **Deploy no Railway**: `Procfile` com `uvicorn app.main:app --host 0.0.0.0 --port $PORT`, detectado automaticamente pelo Nixpacks do Railway. Sem variáveis de ambiente obrigatórias. O armazenamento do Railway é efêmero por padrão — o SQLite é recriado a cada deploy; persistência real exigiria um Volume, fora do escopo desta entrega.
 - **Escopo de testes automatizados**: cobrir (1) empréstimo de livro sem estoque disponível (deve falhar com erro claro), (2) devolução de livro, (3) CRUD de cada entidade (livro e empréstimo), e (4) script de importação de CSV (idempotência — rodar duas vezes não duplica dados).
 - **Bloqueio de exclusão de livro com histórico de empréstimos**: `DELETE /books/{id}` retorna 409 Conflict se o livro já teve algum empréstimo (ativo ou devolvido), em vez de deixar o SQLite estourar `FOREIGN KEY constraint failed` como erro 500 não tratado. Descoberto durante o teste manual da API e corrigido antes de seguir.
 - **Importação de CSV idempotente por ISBN**: `scripts/import_books.py` faz upsert usando o ISBN como chave natural (via `BookRepository.get_by_isbn`) — se o ISBN já existe, atualiza os dados; senão, cria. Recebe uma conexão opcional para ser testável sem depender do banco real. Executado como módulo: `python -m scripts.import_books <csv>`.
@@ -54,7 +55,8 @@ data/                    # banco SQLite (não versionado)
 | Gerenciamento de dependências com pip | Ideia do candidato |
 | Estrutura de pastas conforme necessidade | Ideia do candidato |
 | Camada de Service (regra de negócio entre API e Repository) | Sugestão da IA |
-| Extras opcionais fora do escopo desta entrega | Ideia do candidato |
+| Extras opcionais fora do escopo (exceto deploy) | Ideia do candidato |
+| Deploy no Railway via Procfile | Ideia do candidato |
 | Escopo de testes: empréstimo sem estoque, devolução, CRUD de cada entidade, importação CSV idempotente | Ideia do candidato |
 | Bloqueio de exclusão de livro com histórico de empréstimos (409 em vez de erro 500) | Sugestão da IA |
 | Importação de CSV idempotente por ISBN (upsert) | Ideia do candidato |

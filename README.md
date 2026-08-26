@@ -50,6 +50,17 @@ O CSV precisa ter as colunas `title,author,isbn,stock`. Um exemplo está em [dat
 
 O script é idempotente: rodar duas vezes com o mesmo arquivo não duplica livros — o ISBN é usado como chave para decidir entre criar ou atualizar.
 
+## Deploy no Railway
+
+O projeto inclui um `Procfile` (`web: uvicorn app.main:app --host 0.0.0.0 --port $PORT`), que o Railway detecta automaticamente.
+
+1. Crie um projeto no [Railway](https://railway.app) e conecte este repositório GitHub.
+2. O Railway detecta o Python automaticamente (via Nixpacks) e instala `requirements.txt`.
+3. Nenhuma variável de ambiente é obrigatória — a API sobe e cria o banco sozinha no startup.
+4. Após o deploy, a documentação fica em `https://<seu-app>.up.railway.app/docs`.
+
+> **Atenção:** o sistema de arquivos do Railway é efêmero por padrão — a cada novo deploy, o `data/biblioteca.db` é recriado do zero (perde os dados). Para persistência entre deploys seria necessário anexar um [Volume](https://docs.railway.app/reference/volumes) apontando para `data/`. Fora do escopo desta entrega, mas é a forma correta de resolver isso em produção.
+
 ## Endpoints principais
 
 | Método | Rota | Descrição |
