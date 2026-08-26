@@ -8,6 +8,10 @@ class BookNotFoundError(Exception):
     """Levantada quando um livro não é encontrado pelo id."""
 
 
+class BookHasLoansError(Exception):
+    """Levantada ao tentar excluir um livro que possui histórico de empréstimos."""
+
+
 class BookService:
     def __init__(self, book_repository: BookRepository):
         self._book_repository = book_repository
@@ -31,6 +35,8 @@ class BookService:
 
     def delete_book(self, book_id: int) -> None:
         self.get_book(book_id)
+        if self._book_repository.has_loan_history(book_id):
+            raise BookHasLoansError(f"Livro {book_id} possui histórico de empréstimos e não pode ser excluído.")
         self._book_repository.delete(book_id)
 
     def get_available_stock(self, book_id: int) -> int:

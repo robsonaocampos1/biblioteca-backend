@@ -61,6 +61,13 @@ class BookRepository:
         ).fetchone()
         return row["count"]
 
+    def has_loan_history(self, book_id: int) -> bool:
+        row = self._connection.execute(
+            "SELECT 1 FROM loans WHERE book_id = ? LIMIT 1",
+            (book_id,),
+        ).fetchone()
+        return row is not None
+
     @staticmethod
     def _row_to_book(row: sqlite3.Row) -> Book:
         return Book(

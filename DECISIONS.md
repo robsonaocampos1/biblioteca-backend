@@ -21,6 +21,7 @@ Registro das decisões técnicas do projeto e do uso de ferramentas de IA no des
 - **Camada de Service**: entre a rota (FastAPI) e o Repository, uma camada de serviço concentra a regra de negócio (ex.: validar estoque disponível antes de emprestar, orquestrar devolução), mantendo as rotas finas e os repositórios livres de regra de negócio. Fecha a arquitetura em 3 camadas: API → Service → Repository.
 - **Escopo dos extras opcionais do desafio**: paginação/ordenação, autenticação, Docker Compose, endpoint de relatório e deploy público ficam **fora do escopo** desta entrega.
 - **Escopo de testes automatizados**: cobrir (1) empréstimo de livro sem estoque disponível (deve falhar com erro claro), (2) devolução de livro, (3) CRUD de cada entidade (livro e empréstimo), e (4) script de importação de CSV (idempotência — rodar duas vezes não duplica dados).
+- **Bloqueio de exclusão de livro com histórico de empréstimos**: `DELETE /books/{id}` retorna 409 Conflict se o livro já teve algum empréstimo (ativo ou devolvido), em vez de deixar o SQLite estourar `FOREIGN KEY constraint failed` como erro 500 não tratado. Descoberto durante o teste manual da API e corrigido antes de seguir.
 
 ## Estrutura de pastas
 
@@ -54,3 +55,4 @@ data/                    # banco SQLite (não versionado)
 | Camada de Service (regra de negócio entre API e Repository) | Sugestão da IA |
 | Extras opcionais fora do escopo desta entrega | Ideia do candidato |
 | Escopo de testes: empréstimo sem estoque, devolução, CRUD de cada entidade, importação CSV idempotente | Ideia do candidato |
+| Bloqueio de exclusão de livro com histórico de empréstimos (409 em vez de erro 500) | Sugestão da IA |
